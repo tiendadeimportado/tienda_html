@@ -1,6 +1,7 @@
 export const routes = [
   { key: "dashboard", label: "Dashboard", icon: "⌂", title: "Dashboard" },
   { key: "ventas", label: "Ventas", icon: "▤", title: "Ventas" },
+  { key: "impresion", label: "Impresión", icon: "▣", title: "Impresión" },
   { key: "compras", label: "Compras", icon: "↓", title: "Compras" },
   { key: "productos", label: "Stock / Productos", icon: "▦", title: "Stock / Productos" },
   { key: "clientes", label: "Clientes", icon: "◎", title: "Clientes" },

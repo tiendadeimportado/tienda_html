@@ -4,6 +4,7 @@ import { clearSession, hasPermission, setSession, state } from "./state.js";
 import { notify } from "./ui.js";
 import { renderDashboard } from "./pages/dashboard.js";
 import { renderVentas } from "./pages/ventas.js";
+import { renderImpresion } from "./pages/impresion.js";
 import { renderCompras } from "./pages/compras.js";
 import { renderProductos } from "./pages/productos.js";
 import { renderClientes } from "./pages/clientes.js";
@@ -11,8 +12,8 @@ import { renderCuentas } from "./pages/cuentas.js";
 import { renderReportes } from "./pages/reportes.js";
 import { renderConfiguracion } from "./pages/settings.js";
 
-const renderers = { dashboard: renderDashboard, ventas: renderVentas, compras: renderCompras, productos: renderProductos, clientes: renderClientes, cuentas: renderCuentas, reportes: renderReportes, configuracion: renderConfiguracion };
-const permissionsByRoute = { dashboard:"dashboard.view", ventas:"sales.view", compras:"purchases.view", productos:"products.view", clientes:"clients.view", cuentas:"accounts.view", reportes:"reports.view", configuracion:"settings.view" };
+const renderers = { dashboard: renderDashboard, ventas: renderVentas, impresion: renderImpresion, compras: renderCompras, productos: renderProductos, clientes: renderClientes, cuentas: renderCuentas, reportes: renderReportes, configuracion: renderConfiguracion };
+const permissionsByRoute = { dashboard:"dashboard.view", ventas:"sales.view", impresion:"printing.view", compras:"purchases.view", productos:"products.view", clientes:"clients.view", cuentas:"accounts.view", reportes:"reports.view", configuracion:"settings.view" };
 const $ = id => document.getElementById(id);
 const mainNav = $("mainNav"), pageRoot = $("pageRoot"), pageTitle = $("pageTitle");
 const sidebar = $("sidebar"), backdrop = $("mobileBackdrop"), menuButton = $("menuButton");

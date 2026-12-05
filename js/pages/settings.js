@@ -10,6 +10,7 @@ const labels = {
   "products.modify":"Modificar productos", "products.adjust":"Ajustar stock", "clients.view":"Ver clientes",
   "clients.create":"Crear clientes", "clients.modify":"Modificar clientes", "accounts.view":"Ver cuentas corrientes",
   "accounts.pay":"Registrar pagos", "reports.view":"Ver reportes", "costs.view":"Ver costos",
+  "printing.view":"Usar impresión masiva",
   "margin.view":"Ver margen", "settings.view":"Ver configuración", "settings.manage":"Administrar configuración",
 };
 
