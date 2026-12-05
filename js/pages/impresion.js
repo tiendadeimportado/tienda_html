@@ -1,4 +1,5 @@
 import { get, post } from "../api.js";
+import { hasPermission } from "../state.js";
 import { dateTime, escapeHtml, notify, statusBadge } from "../ui.js";
 
 function localDate() {
@@ -16,7 +17,7 @@ function rowsHtml(items) {
       <td>${escapeHtml(order.address || "Sin dirección")}<br><span class="small">${escapeHtml(order.phone || "Sin teléfono")}</span></td>
       <td>${order.item_lines} productos · ${order.units} unidades</td>
       <td>${statusBadge(order.sale_stage)}</td>
-      <td>${order.contact_complete ? statusBadge("COMPLETO") : statusBadge("INCOMPLETO")}</td>
+      <td>${order.correo_imported_at ? statusBadge("IMPORTADO") : order.correo_error ? `<span title="${escapeHtml(order.correo_error)}">${statusBadge("ERROR")}</span>` : statusBadge("PENDIENTE")}</td>
     </tr>`).join("") || `<tr><td colspan="7">No hay pedidos o ventas activos en este período.</td></tr>`;
 }
 
@@ -59,11 +60,12 @@ export async function renderImpresion() {
       </section>
       <section class="card section-card">
         <div class="section-card-header"><div><h2>Pedidos y ventas</h2><p class="small" id="selectionCount">${initial.items.length} seleccionados</p></div><div class="inline-actions"><button class="button button-ghost button-small" id="selectAll">Seleccionar todos</button><button class="button button-ghost button-small" id="selectNone">Quitar selección</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th></th><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Contenido</th><th>Tipo</th><th>Datos</th></tr></thead><tbody id="printOrdersBody">${rowsHtml(initial.items)}</tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th></th><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Contenido</th><th>Tipo</th><th>MiCorreo</th></tr></thead><tbody id="printOrdersBody">${rowsHtml(initial.items)}</tbody></table></div>
       </section>
       <section class="grid grid-2 section-card">
         <article class="card card-pad"><div class="module-kicker">REPARTO</div><h2>Etiquetas de entrega</h2><p>Nombre, dirección y teléfono. No muestra productos ni precios. Imprime dos etiquetas por hoja A4.</p><button class="button button-primary" id="printDelivery">Imprimir seleccionados</button></article>
         <article class="card card-pad"><div class="module-kicker">ARMADO</div><h2>Hojas de preparación</h2><p>Productos, cantidades y casilleros para tildar. No muestra precios. Imprime en lote.</p><button class="button button-primary" id="printPicking">Imprimir seleccionados</button></article>
+        ${hasPermission("shipping.import") ? `<article class="card card-pad"><div class="module-kicker">CORREO ARGENTINO</div><h2>Importar a MiCorreo</h2><p>Crea las órdenes seleccionadas como pendientes. Máximo diez por envío; después se ajustan y pagan en MiCorreo.</p><button class="button button-primary" id="importCorreo">Importar seleccionados</button></article>` : ""}
       </section>`,
     mount() {
       const body = document.getElementById("printOrdersBody");
@@ -98,6 +100,17 @@ export async function renderImpresion() {
         const selected = selectedOrders();
         if (!selected.length) return notify("Seleccioná al menos un pedido.", true);
         openPrint("/api/v1/printing/picking-lists", selected.map(input => Number(input.value)));
+      });
+      document.getElementById("importCorreo")?.addEventListener("click", async () => {
+        const selected = selectedOrders();
+        if (!selected.length) return notify("Seleccioná al menos un pedido.", true);
+        if (selected.length > 10) return notify("MiCorreo permite importar hasta diez pedidos por vez.", true);
+        if (!confirm(`¿Importar ${selected.length} pedido${selected.length === 1 ? "" : "s"} a MiCorreo?`)) return;
+        try {
+          const result = await post("/api/v1/shipping/import", { sale_ids: selected.map(input => Number(input.value)) });
+          notify(`${result.imported} importados · ${result.failed} con datos pendientes.`);
+          document.getElementById("loadPrintOrders").click();
+        } catch (error) { notify(error.message, true); }
       });
     },
   };
